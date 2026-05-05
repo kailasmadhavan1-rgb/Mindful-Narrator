@@ -10,6 +10,7 @@ import Gratitude from "@/pages/gratitude";
 import Stories from "@/pages/stories";
 import Affirmations from "@/pages/affirmations";
 import Voice from "@/pages/voice";
+import VoiceBot from "@/pages/voice-bot";
 import Settings from "@/pages/settings";
 
 const queryClient = new QueryClient({
@@ -30,6 +31,7 @@ function Router() {
         <Route path="/stories" component={Stories} />
         <Route path="/affirmations" component={Affirmations} />
         <Route path="/voice" component={Voice} />
+        <Route path="/voice-bot" component={VoiceBot} />
         <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
       </Switch>

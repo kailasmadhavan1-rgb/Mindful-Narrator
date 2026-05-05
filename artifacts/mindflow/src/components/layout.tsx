@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Heart, BookOpen, Headphones, Mic, Settings } from "lucide-react";
+import { LayoutDashboard, Heart, BookOpen, Headphones, Mic, Bot, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { VineLogo } from "@/components/vine-logo";
 
 const NAV_ITEMS = [
   { href: "/",              label: "Home",         icon: LayoutDashboard, color: "#4285F4", bg: "#E8F0FE" },
@@ -8,6 +9,7 @@ const NAV_ITEMS = [
   { href: "/stories",      label: "My Stories",   icon: BookOpen,         color: "#FBBC04", bg: "#FEF3CD" },
   { href: "/affirmations", label: "Affirmations", icon: Headphones,       color: "#34A853", bg: "#E6F4EA" },
   { href: "/voice",        label: "Voice",        icon: Mic,              color: "#4285F4", bg: "#E8F0FE" },
+  { href: "/voice-bot",    label: "Voice Bot",    icon: Bot,              color: "#EA4335", bg: "#FCE8E6" },
 ];
 
 function BrandName() {
@@ -43,9 +45,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="p-5">
           {/* Logo */}
           <div className="flex items-center gap-2.5 mb-8 px-2">
-            <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: "linear-gradient(135deg,#4285F4,#34A853)" }}>
-              <span className="text-white font-extrabold text-sm">R</span>
-            </div>
+            <VineLogo size={36} />
             <BrandName />
           </div>
 

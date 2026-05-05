@@ -5,3 +5,4 @@ export * from "./lifeAreas";
 export * from "./gratitudeEntries";
 export * from "./stories";
 export * from "./affirmations";
+export * from "./voiceProfiles";

@@ -7,6 +7,7 @@ import affirmationsRouter from "./affirmations";
 import voiceRouter from "./voice";
 import dashboardRouter from "./dashboard";
 import openaiRouter from "./openai";
+import voiceBotRouter from "./voiceBot";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(affirmationsRouter);
 router.use(voiceRouter);
 router.use(dashboardRouter);
 router.use(openaiRouter);
+router.use(voiceBotRouter);
 
 export default router;
