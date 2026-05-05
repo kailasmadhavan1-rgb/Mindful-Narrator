@@ -1,19 +1,33 @@
-import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Play, Calendar, BookHeart, BookOpen, Volume2, Flame } from "lucide-react";
+import { Play, Pause, Flame, BookOpen, Heart, Headphones } from "lucide-react";
 import { useState, useRef } from "react";
 import { Link } from "wouter";
-import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { useGetDashboardSummary, useGetDailyAffirmation, useGetRecentEntries, useGetRandomGratitudeReminder } from "@workspace/api-client-react";
+import {
+  useGetDashboardSummary,
+  useGetDailyAffirmation,
+  useGetRecentEntries,
+  useGetRandomGratitudeReminder,
+} from "@workspace/api-client-react";
+
+const HERO_IMAGE = "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&q=80&auto=format&fit=crop";
+
+const STAT_CONFIG = [
+  { key: "totalGratitudeEntries", label: "Gratitude", icon: Heart,       color: "#EA4335", bg: "#FCE8E6", href: "/gratitude"    },
+  { key: "totalStories",          label: "Stories",   icon: BookOpen,     color: "#FBBC04", bg: "#FEF3CD", href: "/stories"      },
+  { key: "totalAffirmations",     label: "Affirm.",   icon: Headphones,   color: "#34A853", bg: "#E6F4EA", href: "/affirmations" },
+  { key: "streakDays",            label: "Day Streak",icon: Flame,        color: "#4285F4", bg: "#E8F0FE", href: "/"             },
+] as const;
+
+const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.08 } } };
+const item = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 320, damping: 26 } } };
 
 export default function Dashboard() {
-  const { data: summary, isLoading: loadingSummary } = useGetDashboardSummary();
-  const { data: dailyAffirmation, isLoading: loadingDaily } = useGetDailyAffirmation();
-  const { data: recentEntries, isLoading: loadingRecent } = useGetRecentEntries();
-  const { data: randomReminder, isLoading: loadingReminder } = useGetRandomGratitudeReminder();
+  const { data: summary,         isLoading: loadingSummary  } = useGetDashboardSummary();
+  const { data: dailyAffirmation,isLoading: loadingDaily    } = useGetDailyAffirmation();
+  const { data: recentEntries,   isLoading: loadingRecent   } = useGetRecentEntries();
+  const { data: randomReminder,  isLoading: loadingReminder } = useGetRandomGratitudeReminder();
 
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -24,181 +38,141 @@ export default function Dashboard() {
       setIsPlaying(false);
       return;
     }
-
     try {
       setIsPlaying(true);
       const res = await fetch(`/api/affirmations/${id}/audio`);
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
-      
       const audio = new Audio(url);
       audioRef.current = audio;
-      
-      audio.onended = () => {
-        setIsPlaying(false);
-        URL.revokeObjectURL(url);
-      };
-      
+      audio.onended = () => { setIsPlaying(false); URL.revokeObjectURL(url); };
       await audio.play();
-    } catch (err) {
-      console.error(err);
-      setIsPlaying(false);
-    }
-  };
-
-  const container = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: { staggerChildren: 0.1 }
-    }
-  };
-
-  const item = {
-    hidden: { opacity: 0, y: 20 },
-    show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
+    } catch { setIsPlaying(false); }
   };
 
   return (
-    <motion.div 
-      className="space-y-8"
-      variants={container}
-      initial="hidden"
-      animate="show"
-    >
-      {/* Welcome & Daily Affirmation */}
-      <motion.div variants={item} className="relative overflow-hidden rounded-3xl border border-primary/20 bg-card p-8 shadow-2xl">
-        <div className="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-primary/20 blur-3xl opacity-50" />
-        
-        <div className="relative z-10">
-          <h2 className="text-sm font-medium tracking-widest text-primary/80 uppercase mb-4">Today's Affirmation</h2>
-          
-          {loadingDaily ? (
-            <div className="space-y-2">
-              <Skeleton className="h-10 w-3/4 bg-primary/10" />
-              <Skeleton className="h-10 w-1/2 bg-primary/10" />
-            </div>
-          ) : dailyAffirmation ? (
-            <div className="space-y-6">
-              <h1 className="text-3xl md:text-5xl font-serif text-card-foreground leading-tight">
-                "{dailyAffirmation.text}"
-              </h1>
-              
-              <div className="flex items-center gap-4">
-                <Button 
-                  size="lg" 
-                  className="rounded-full gap-2 shadow-lg shadow-primary/20 transition-transform active:scale-95"
-                  onClick={() => playDailyAffirmation(dailyAffirmation.id)}
-                >
-                  <Play className={`w-5 h-5 ${isPlaying ? 'animate-pulse text-white' : 'fill-current'}`} />
-                  {isPlaying ? 'Playing...' : 'Listen'}
-                </Button>
-                {dailyAffirmation.lifeAreaName && (
-                  <Badge variant="outline" className="bg-background/50 border-primary/30 text-primary-foreground backdrop-blur-sm">
-                    {dailyAffirmation.lifeAreaName}
-                  </Badge>
-                )}
-              </div>
-            </div>
-          ) : (
-            <p className="text-muted-foreground italic">Your journey begins with a single positive thought.</p>
-          )}
+    <motion.div className="space-y-6" variants={container} initial="hidden" animate="show">
+
+      {/* Hero Banner */}
+      <motion.div variants={item} className="relative rounded-2xl overflow-hidden shadow-md" style={{ height: 220 }}>
+        <img src={HERO_IMAGE} alt="mountain sunrise" className="w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+        <div className="absolute bottom-0 left-0 p-6">
+          <p className="text-white/80 text-xs font-semibold uppercase tracking-widest mb-1">Good morning</p>
+          <h1 className="text-white text-3xl font-extrabold leading-tight drop-shadow">
+            Rebuild <span style={{ color: "#FBBC04" }}>You</span> starts now
+          </h1>
         </div>
+      </motion.div>
+
+      {/* Today's Affirmation */}
+      <motion.div variants={item} className="g-card p-6 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-48 h-48 rounded-full opacity-10 -mr-12 -mt-12" style={{ background: "radial-gradient(circle,#4285F4,transparent)" }} />
+        <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: "#4285F4" }}>Today's Affirmation</p>
+
+        {loadingDaily ? (
+          <div className="space-y-2"><Skeleton className="h-8 w-3/4" /><Skeleton className="h-8 w-1/2" /></div>
+        ) : dailyAffirmation ? (
+          <div className="space-y-4">
+            <p className="text-2xl font-bold text-foreground leading-snug">"{dailyAffirmation.text}"</p>
+            <div className="flex items-center gap-3">
+              <Button
+                onClick={() => playDailyAffirmation(dailyAffirmation.id)}
+                className="rounded-full gap-2 font-bold shadow-sm"
+                style={{ background: "#4285F4" }}
+              >
+                {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-white" />}
+                {isPlaying ? "Pause" : "Listen"}
+              </Button>
+              {dailyAffirmation.lifeAreaName && (
+                <span className="text-xs font-semibold px-3 py-1 rounded-full" style={{ background: "#E6F4EA", color: "#34A853" }}>
+                  {dailyAffirmation.lifeAreaName}
+                </span>
+              )}
+            </div>
+          </div>
+        ) : (
+          <p className="text-muted-foreground">Start adding affirmations to see them here.</p>
+        )}
       </motion.div>
 
       {/* Stats Grid */}
       <motion.div variants={item} className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          { label: "Gratitude", value: summary?.totalGratitudeEntries, icon: BookHeart, loading: loadingSummary },
-          { label: "Stories", value: summary?.totalStories, icon: BookOpen, loading: loadingSummary },
-          { label: "Affirmations", value: summary?.totalAffirmations, icon: Volume2, loading: loadingSummary },
-          { label: "Day Streak", value: summary?.streakDays, icon: Flame, loading: loadingSummary, color: "text-orange-400" },
-        ].map((stat, i) => (
-          <Card key={i} className="bg-card/50 backdrop-blur-sm border-border/50 hover-elevate">
-            <CardContent className="p-4 md:p-6 flex flex-col items-center text-center gap-3">
-              <div className={`p-3 rounded-2xl bg-background shadow-inner ${stat.color || 'text-primary'}`}>
-                <stat.icon className="w-6 h-6" />
-              </div>
-              <div>
-                {stat.loading ? (
-                  <Skeleton className="h-8 w-12 mx-auto mb-1" />
+        {STAT_CONFIG.map((stat) => {
+          const Icon = stat.icon;
+          const value = summary?.[stat.key as keyof typeof summary] ?? 0;
+          return (
+            <Link key={stat.key} href={stat.href}>
+              <div className="g-card p-5 flex flex-col items-center text-center gap-2 cursor-pointer hover:shadow-md transition-shadow">
+                <div className="w-11 h-11 rounded-2xl flex items-center justify-center" style={{ background: stat.bg }}>
+                  <Icon className="w-5 h-5" style={{ color: stat.color }} />
+                </div>
+                {loadingSummary ? (
+                  <Skeleton className="h-7 w-12" />
                 ) : (
-                  <p className="text-2xl font-semibold">{stat.value || 0}</p>
+                  <span className="text-2xl font-extrabold" style={{ color: stat.color }}>{value}</span>
                 )}
-                <p className="text-xs text-muted-foreground uppercase tracking-wider">{stat.label}</p>
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{stat.label}</span>
               </div>
-            </CardContent>
-          </Card>
-        ))}
+            </Link>
+          );
+        })}
       </motion.div>
 
-      <div className="grid md:grid-cols-3 gap-8">
-        {/* Recent Entries */}
-        <motion.div variants={item} className="md:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-serif font-medium flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-primary" />
-              Recent Journey
-            </h3>
-          </div>
-          
-          <div className="space-y-4">
-            {loadingRecent ? (
-              [1, 2, 3].map(i => (
-                <Skeleton key={i} className="h-24 w-full rounded-2xl" />
-              ))
-            ) : recentEntries?.gratitude.length === 0 && recentEntries?.stories.length === 0 ? (
-              <div className="text-center p-10 border border-dashed border-border rounded-3xl text-muted-foreground bg-card/30">
-                <p>No entries yet. Start your journey today.</p>
-                <div className="flex gap-4 justify-center mt-4">
-                  <Link href="/gratitude" className="text-primary hover:underline text-sm">Add Gratitude</Link>
-                  <Link href="/stories" className="text-primary hover:underline text-sm">Add Story</Link>
+      {/* Recent + Reminder */}
+      <div className="grid md:grid-cols-3 gap-6">
+        {/* Recent Journey */}
+        <motion.div variants={item} className="md:col-span-2 space-y-3">
+          <h2 className="text-base font-bold text-foreground">Recent Journey</h2>
+          {loadingRecent ? (
+            [1,2,3].map(i => <Skeleton key={i} className="h-20 w-full rounded-2xl" />)
+          ) : (!recentEntries?.gratitude.length && !recentEntries?.stories.length) ? (
+            <div className="text-center py-10 g-card text-muted-foreground text-sm">
+              No entries yet.{" "}
+              <Link href="/gratitude" className="underline" style={{ color: "#4285F4" }}>Add your first gratitude</Link>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {recentEntries?.gratitude.slice(0, 2).map(entry => (
+                <div key={`g-${entry.id}`} className="g-card p-4">
+                  <div className="flex justify-between items-center mb-1">
+                    <span className="text-xs font-bold rounded-full px-2 py-0.5" style={{ background: "#FCE8E6", color: "#EA4335" }}>Gratitude</span>
+                    <span className="text-xs text-muted-foreground">{new Date(entry.createdAt).toLocaleDateString()}</span>
+                  </div>
+                  <p className="text-sm font-medium text-foreground leading-relaxed">{entry.content}</p>
                 </div>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {recentEntries?.gratitude.slice(0, 3).map(entry => (
-                  <Card key={`g-${entry.id}`} className="bg-card/40 border-border/50 backdrop-blur-sm">
-                    <CardContent className="p-5">
-                      <div className="flex justify-between items-start mb-2">
-                        <Badge variant="secondary" className="text-xs bg-primary/10 text-primary hover:bg-primary/20 border-0">Gratitude</Badge>
-                        <span className="text-xs text-muted-foreground">{new Date(entry.createdAt).toLocaleDateString()}</span>
-                      </div>
-                      <p className="text-card-foreground leading-relaxed">{entry.content}</p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </div>
+              ))}
+              {recentEntries?.stories.slice(0, 1).map(story => (
+                <div key={`s-${story.id}`} className="g-card p-4">
+                  <div className="flex justify-between items-center mb-1">
+                    <span className="text-xs font-bold rounded-full px-2 py-0.5" style={{ background: "#FEF3CD", color: "#B06000" }}>Story</span>
+                    <span className="text-xs text-muted-foreground">{new Date(story.createdAt).toLocaleDateString()}</span>
+                  </div>
+                  <p className="text-sm font-bold text-foreground">{story.title}</p>
+                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{story.content}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </motion.div>
 
-        {/* Random Reminder */}
-        <motion.div variants={item} className="space-y-4">
-          <h3 className="text-lg font-serif font-medium flex items-center gap-2">
-            <BookHeart className="w-5 h-5 text-primary" />
-            Remember When
-          </h3>
-          
-          <Card className="bg-gradient-to-br from-primary/10 to-transparent border-primary/20 h-full min-h-[200px] flex flex-col">
-            <CardContent className="p-6 flex-1 flex flex-col justify-center text-center gap-4">
-              {loadingReminder ? (
-                <div className="space-y-3 w-full">
-                  <Skeleton className="h-4 w-3/4 mx-auto" />
-                  <Skeleton className="h-4 w-1/2 mx-auto" />
-                </div>
-              ) : randomReminder ? (
-                <>
-                  <p className="italic text-card-foreground leading-relaxed font-serif">"{randomReminder.content}"</p>
-                  <p className="text-xs text-primary/60 uppercase tracking-widest mt-4">
-                    {new Date(randomReminder.createdAt).toLocaleDateString()}
-                  </p>
-                </>
-              ) : (
-                <p className="text-muted-foreground text-sm">Add more gratitude entries to see reminders here.</p>
-              )}
-            </CardContent>
-          </Card>
+        {/* Remember When */}
+        <motion.div variants={item} className="space-y-3">
+          <h2 className="text-base font-bold text-foreground">Remember When</h2>
+          <div className="g-card p-5 h-full min-h-[160px] flex flex-col justify-center" style={{ background: "linear-gradient(135deg,#E8F0FE 0%,#E6F4EA 100%)" }}>
+            {loadingReminder ? (
+              <div className="space-y-2"><Skeleton className="h-4 w-3/4" /><Skeleton className="h-4 w-1/2" /></div>
+            ) : randomReminder ? (
+              <>
+                <p className="font-semibold text-foreground leading-relaxed text-sm">"{randomReminder.content}"</p>
+                <p className="text-xs mt-3" style={{ color: "#4285F4" }}>
+                  {new Date(randomReminder.createdAt).toLocaleDateString()}
+                </p>
+              </>
+            ) : (
+              <p className="text-muted-foreground text-sm">Add gratitude entries to see reminders.</p>
+            )}
+          </div>
         </motion.div>
       </div>
     </motion.div>

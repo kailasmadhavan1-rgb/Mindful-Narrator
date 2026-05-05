@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500&family=Nunito:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -67,106 +68,124 @@
 }
 
 :root {
-  --button-outline: rgba(255,255,255, .10);
-  --badge-outline: rgba(255,255,255, .05);
+  --button-outline: rgba(0,0,0,.08);
+  --badge-outline: rgba(0,0,0,.06);
+  --opaque-button-border-intensity: 6;
+  --elevate-1: rgba(0,0,0,.04);
+  --elevate-2: rgba(0,0,0,.08);
 
-  --opaque-button-border-intensity: 9;
+  /* Google Material — clean white light theme */
+  --background: 0 0% 100%;
+  --foreground: 220 9% 13%;
 
-  --elevate-1: rgba(255,255,255, .04);
-  --elevate-2: rgba(255,255,255, .09);
+  --border: 220 13% 91%;
 
-  /* Deep indigos and midnight purples */
-  --background: 260 50% 5%;
-  --foreground: 260 20% 90%;
+  --card: 220 14% 97%;
+  --card-foreground: 220 9% 13%;
+  --card-border: 220 13% 91%;
 
-  --border: 260 30% 15%;
-
-  --card: 260 40% 7%;
-  --card-foreground: 260 20% 90%;
-  --card-border: 260 30% 15%;
-
-  --sidebar: 260 50% 4%;
-  --sidebar-foreground: 260 20% 80%;
-  --sidebar-border: 260 30% 12%;
-  --sidebar-primary: 270 60% 60%;
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 220 9% 13%;
+  --sidebar-border: 220 13% 91%;
+  --sidebar-primary: 217 89% 61%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 260 30% 12%;
-  --sidebar-accent-foreground: 260 20% 90%;
-  --sidebar-ring: 270 60% 60%;
+  --sidebar-accent: 217 89% 95%;
+  --sidebar-accent-foreground: 217 89% 40%;
+  --sidebar-accent-border: 217 89% 88%;
+  --sidebar-ring: 217 89% 61%;
 
-  --popover: 260 40% 7%;
-  --popover-foreground: 260 20% 90%;
-  --popover-border: 260 30% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 9% 13%;
+  --popover-border: 220 13% 91%;
 
-  --primary: 270 60% 60%;
+  /* Google Blue */
+  --primary: 217 89% 61%;
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 260 30% 15%;
-  --secondary-foreground: 260 20% 90%;
+  --secondary: 220 14% 96%;
+  --secondary-foreground: 220 9% 30%;
 
-  --muted: 260 30% 12%;
-  --muted-foreground: 260 20% 70%;
+  --muted: 220 14% 96%;
+  --muted-foreground: 220 6% 40%;
 
-  --accent: 270 50% 20%;
-  --accent-foreground: 270 60% 80%;
+  --accent: 217 89% 95%;
+  --accent-foreground: 217 89% 40%;
 
-  --destructive: 350 50% 50%;
+  --destructive: 4 90% 58%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 260 30% 15%;
-  --ring: 270 60% 60%;
-  --chart-1: 270 60% 60%;
-  --chart-2: 290 50% 50%;
-  --chart-3: 250 50% 50%;
-  --chart-4: 230 50% 50%;
-  --chart-5: 310 50% 50%;
+  --input: 220 13% 91%;
+  --ring: 217 89% 61%;
 
-  --app-font-sans: 'Inter', sans-serif;
-  --app-font-serif: Georgia, serif;
+  --chart-1: 217 89% 61%;
+  --chart-2: 4 90% 58%;
+  --chart-3: 45 93% 58%;
+  --chart-4: 142 71% 45%;
+  --chart-5: 280 65% 60%;
+
+  --app-font-sans: 'Nunito', 'Google Sans', sans-serif;
+  --app-font-serif: 'Nunito', 'Google Sans', sans-serif;
   --app-font-mono: Menlo, monospace;
   --radius: .75rem;
-  
-  --shadow-sm: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
-  --shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 12px 40px -6px rgba(0, 0, 0, 0.6);
-  --shadow-lg: 0 20px 50px -8px rgba(0, 0, 0, 0.7);
-  
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  --shadow: 0 2px 8px rgba(0,0,0,.08), 0 1px 3px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.1), 0 2px 6px rgba(0,0,0,.07);
+  --shadow-lg: 0 8px 30px rgba(0,0,0,.12), 0 4px 12px rgba(0,0,0,.08);
+
   --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-  --sidebar-accent-border: hsl(from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
   --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-  --muted-border: hsl(from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-  --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l - var(--opaque-button-border-intensity)) / alpha);
+  --muted-border: hsl(from hsl(var(--muted)) h s calc(l - var(--opaque-button-border-intensity)) / alpha);
+  --accent-border: hsl(from hsl(var(--accent)) h s calc(l - var(--opaque-button-border-intensity)) / alpha);
   --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 }
 
-.dark {
-  /* Use the same theme as :root for dark mode since it's a dark-first design */
+/* Google brand colors as CSS vars */
+:root {
+  --g-blue: #4285F4;
+  --g-red: #EA4335;
+  --g-yellow: #FBBC04;
+  --g-green: #34A853;
 }
 
 @layer base {
   * {
     @apply border-border;
   }
-
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
 }
 
-.glow {
-  box-shadow: 0 0 20px 0px hsl(var(--primary) / 0.3);
+/* Multicolor brand text */
+.brand-letter-blue  { color: #4285F4; }
+.brand-letter-red   { color: #EA4335; }
+.brand-letter-yellow{ color: #FBBC04; }
+.brand-letter-green { color: #34A853; }
+
+/* Section header image */
+.section-hero {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 1.25rem;
+  display: block;
 }
 
-.pulse-slow {
-  animation: pulse-slow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+/* Google-style card shadow */
+.g-card {
+  background: white;
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 8px rgba(0,0,0,.04);
+  border: 1px solid hsl(220 13% 91%);
 }
 
-@keyframes pulse-slow {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: .7;
-  }
+/* Pulse for recording */
+.pulse-rec {
+  animation: pulse-rec 1.2s cubic-bezier(0.4,0,0.6,1) infinite;
+}
+@keyframes pulse-rec {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: .7; transform: scale(1.08); }
 }

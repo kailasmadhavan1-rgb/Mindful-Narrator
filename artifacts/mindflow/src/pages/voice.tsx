@@ -1,43 +1,33 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { Mic, Square, Save, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { 
+import {
   useTranscribeVoice,
   useCreateGratitudeEntry,
-  useCreateStory
+  useCreateStory,
 } from "@workspace/api-client-react";
 import { useVoiceRecorder } from "@workspace/integrations-openai-ai-react";
+
+const HERO = "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=1200&q=80&auto=format&fit=crop";
 
 export default function Voice() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [transcribedText, setTranscribedText] = useState("");
   const [step, setStep] = useState<"record" | "transcribing" | "review">("record");
-  
+
   const { isRecording, startRecording, stopRecording, recordingTime } = useVoiceRecorder();
   const transcribeMutation = useTranscribeVoice();
-  
-  const createGratitude = useCreateGratitudeEntry({
-    mutation: {
-      onSuccess: () => {
-        toast({ title: "Saved as gratitude" });
-        setLocation("/gratitude");
-      }
-    }
-  });
 
+  const createGratitude = useCreateGratitudeEntry({
+    mutation: { onSuccess: () => { toast({ title: "Saved as gratitude" }); setLocation("/gratitude"); } },
+  });
   const createStory = useCreateStory({
-    mutation: {
-      onSuccess: () => {
-        toast({ title: "Saved as story" });
-        setLocation("/stories");
-      }
-    }
+    mutation: { onSuccess: () => { toast({ title: "Saved as story" }); setLocation("/stories"); } },
   });
 
   const handleRecordToggle = async () => {
@@ -48,33 +38,22 @@ export default function Voice() {
         const reader = new FileReader();
         reader.readAsDataURL(audioBlob);
         reader.onloadend = () => {
-          const base64data = (reader.result as string).split(',')[1];
+          const base64data = (reader.result as string).split(",")[1];
           transcribeMutation.mutate(
             { data: { audio: base64data } },
             {
-              onSuccess: (res) => {
-                setTranscribedText(res.text);
-                setStep("review");
-              },
-              onError: () => {
-                toast({ title: "Transcription failed", variant: "destructive" });
-                setStep("record");
-              }
+              onSuccess: (res) => { setTranscribedText(res.text); setStep("review"); },
+              onError: () => { toast({ title: "Transcription failed", variant: "destructive" }); setStep("record"); },
             }
           );
         };
-      } else {
-        setStep("record");
-      }
+      } else setStep("record");
     } else {
       startRecording();
     }
   };
 
-  const reset = () => {
-    setTranscribedText("");
-    setStep("record");
-  };
+  const reset = () => { setTranscribedText(""); setStep("record"); };
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -83,112 +62,108 @@ export default function Voice() {
   };
 
   return (
-    <div className="h-full flex flex-col items-center justify-center min-h-[70vh] max-w-2xl mx-auto px-4">
-      
-      {step === "record" && (
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.9 }} 
-          animate={{ opacity: 1, scale: 1 }} 
-          className="flex flex-col items-center text-center space-y-12 w-full"
-        >
-          <div className="space-y-4">
-            <h1 className="text-4xl font-serif text-primary/90">Voice Journal</h1>
-            <p className="text-muted-foreground text-lg">Speak your truth. Let your words flow naturally.</p>
-          </div>
+    <div className="space-y-6 max-w-2xl mx-auto">
+      {/* Section Hero */}
+      <div className="relative rounded-2xl overflow-hidden shadow-md" style={{ height: 180 }}>
+        <img src={HERO} alt="voice recording" className="w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+        <div className="absolute bottom-0 left-0 p-5">
+          <span className="text-xs font-bold uppercase tracking-widest px-2 py-0.5 rounded-full mb-1 inline-block" style={{ background: "#E8F0FE", color: "#4285F4" }}>Voice</span>
+          <h1 className="text-white text-2xl font-extrabold leading-tight">Voice Journal</h1>
+          <p className="text-white/75 text-sm">Speak your truth. Let your words flow naturally.</p>
+        </div>
+      </div>
 
+      {step === "record" && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="g-card flex flex-col items-center text-center py-14 px-8 space-y-10"
+        >
           <div className="relative">
             {isRecording && (
               <>
-                <div className="absolute inset-0 rounded-full bg-primary/20 animate-ping" style={{ animationDuration: '3s' }} />
-                <div className="absolute inset-0 rounded-full bg-primary/10 animate-ping" style={{ animationDuration: '2s', animationDelay: '0.5s' }} />
+                <div className="absolute inset-[-20px] rounded-full animate-ping opacity-20" style={{ background: "#4285F4", animationDuration: "2.5s" }} />
+                <div className="absolute inset-[-10px] rounded-full animate-ping opacity-30" style={{ background: "#4285F4", animationDuration: "1.8s", animationDelay: "0.4s" }} />
               </>
             )}
-            
-            <Button
+            <button
               onClick={handleRecordToggle}
-              className={`relative z-10 w-32 h-32 rounded-full shadow-2xl transition-all duration-300 ${
-                isRecording 
-                  ? "bg-destructive hover:bg-destructive/90 glow" 
-                  : "bg-primary hover:bg-primary/90 hover:scale-105"
-              }`}
+              className={`relative z-10 w-28 h-28 rounded-full flex items-center justify-center shadow-xl transition-all duration-300 active:scale-95 ${isRecording ? "pulse-rec" : "hover:scale-105"}`}
+              style={{ background: isRecording ? "#EA4335" : "#4285F4" }}
             >
-              {isRecording ? <Square className="w-10 h-10 text-white fill-current" /> : <Mic className="w-12 h-12 text-white" />}
-            </Button>
+              {isRecording
+                ? <Square className="w-10 h-10 text-white fill-white" />
+                : <Mic className="w-12 h-12 text-white" />
+              }
+            </button>
           </div>
 
-          <div className="h-10 text-2xl font-mono text-primary/80">
+          <div className="text-3xl font-mono font-bold" style={{ color: "#4285F4" }}>
             {isRecording ? formatTime(recordingTime) : "Tap to begin"}
           </div>
+
+          {!isRecording && (
+            <p className="text-muted-foreground text-sm max-w-xs">
+              Press the button, speak freely, and your words will be transcribed automatically.
+            </p>
+          )}
         </motion.div>
       )}
 
       {step === "transcribing" && (
-        <motion.div 
-          initial={{ opacity: 0 }} 
-          animate={{ opacity: 1 }} 
-          className="flex flex-col items-center text-center space-y-8 w-full"
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="g-card flex flex-col items-center text-center py-14 space-y-6"
         >
-          <div className="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center glow mb-4">
-            <div className="w-8 h-8 rounded-full bg-primary pulse-slow" />
+          <div className="w-16 h-16 rounded-full flex items-center justify-center pulse-rec" style={{ background: "#E8F0FE" }}>
+            <div className="w-6 h-6 rounded-full" style={{ background: "#4285F4" }} />
           </div>
-          <h2 className="text-2xl font-serif text-primary">Transcribing your thoughts...</h2>
-          <p className="text-muted-foreground">Transforming voice into text.</p>
+          <p className="text-xl font-bold text-foreground">Transcribing your thoughts...</p>
+          <p className="text-muted-foreground text-sm">Transforming voice into text.</p>
         </motion.div>
       )}
 
       {step === "review" && (
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }} 
-          animate={{ opacity: 1, y: 0 }} 
-          className="w-full space-y-6"
-        >
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-serif text-primary">Review & Save</h2>
-            <Button variant="ghost" size="sm" onClick={reset} className="text-muted-foreground hover:text-foreground">
-              <RotateCcw className="w-4 h-4 mr-2" /> Discard
+            <h2 className="text-xl font-extrabold text-foreground">Review &amp; Save</h2>
+            <Button variant="ghost" size="sm" onClick={reset} className="text-muted-foreground gap-2">
+              <RotateCcw className="w-4 h-4" /> Discard
             </Button>
           </div>
 
-          <Card className="bg-card/40 backdrop-blur-xl border-border/50 shadow-lg">
-            <CardContent className="p-6">
-              <Textarea 
-                value={transcribedText}
-                onChange={(e) => setTranscribedText(e.target.value)}
-                className="min-h-[200px] resize-none bg-background/50 border-primary/10 focus-visible:ring-primary/30 text-lg leading-relaxed font-serif"
-              />
-            </CardContent>
-          </Card>
+          <div className="g-card p-5">
+            <Textarea
+              value={transcribedText}
+              onChange={(e) => setTranscribedText(e.target.value)}
+              className="min-h-[160px] resize-none border-none shadow-none bg-[#f8f9fa] focus-visible:ring-0 text-base font-medium leading-relaxed"
+            />
+          </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <Button 
-              size="lg" 
-              variant="secondary"
-              className="rounded-2xl h-16 text-lg hover-elevate"
+            <Button
+              size="lg"
+              onClick={() => createGratitude.mutate({ data: { content: transcribedText, source: "voice" } })}
               disabled={createGratitude.isPending || createStory.isPending || !transcribedText.trim()}
-              onClick={() => {
-                createGratitude.mutate({
-                  data: { content: transcribedText, source: "voice" }
-                });
-              }}
+              className="rounded-2xl h-14 font-bold gap-2"
+              style={{ background: "#FCE8E6", color: "#EA4335" }}
             >
-              <Save className="w-5 h-5 mr-2" /> Save as Gratitude
+              <Save className="w-4 h-4" /> Save as Gratitude
             </Button>
-            <Button 
-              size="lg" 
-              className="rounded-2xl h-16 text-lg hover-elevate shadow-lg"
+            <Button
+              size="lg"
+              onClick={() => createStory.mutate({ data: { title: "Voice Note " + new Date().toLocaleDateString(), content: transcribedText, source: "voice" } })}
               disabled={createGratitude.isPending || createStory.isPending || !transcribedText.trim()}
-              onClick={() => {
-                createStory.mutate({
-                  data: { title: "Voice Note " + new Date().toLocaleDateString(), content: transcribedText, source: "voice" }
-                });
-              }}
+              className="rounded-2xl h-14 font-bold gap-2"
+              style={{ background: "#4285F4" }}
             >
-              <Save className="w-5 h-5 mr-2" /> Save as Story
+              <Save className="w-4 h-4" /> Save as Story
             </Button>
           </div>
         </motion.div>
       )}
-
     </div>
   );
 }
