@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "MindFlow"
+version = "1.0.0"
+id = "artifacts/mindflow"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22645
+
+[services.development]
+run = "pnpm --filter @workspace/mindflow run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/mindflow", "run", "build" ]
+publicDir = "artifacts/mindflow/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22645"
+BASE_PATH = "/"

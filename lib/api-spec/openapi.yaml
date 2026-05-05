@@ -3,13 +3,27 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: MindFlow API - subconscious mind training through affirmations and positive narratives
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: lifeAreas
+    description: Life area categories
+  - name: gratitude
+    description: Gratitude journal entries
+  - name: stories
+    description: Positive stories and accomplishments
+  - name: affirmations
+    description: AI-generated affirmations and reminders
+  - name: voice
+    description: Voice recording and transcription
+  - name: dashboard
+    description: Dashboard summaries and insights
+  - name: openai
+    description: OpenAI AI chat, image, and audio operations
 paths:
   /healthz:
     get:
@@ -24,6 +38,507 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # Life Areas
+  /life-areas:
+    get:
+      operationId: listLifeAreas
+      tags: [lifeAreas]
+      summary: List all life areas
+      responses:
+        "200":
+          description: List of life areas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LifeArea"
+    post:
+      operationId: createLifeArea
+      tags: [lifeAreas]
+      summary: Create a life area
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLifeAreaBody"
+      responses:
+        "201":
+          description: Created life area
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LifeArea"
+
+  /life-areas/{id}:
+    delete:
+      operationId: deleteLifeArea
+      tags: [lifeAreas]
+      summary: Delete a life area
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Gratitude Entries
+  /gratitude:
+    get:
+      operationId: listGratitudeEntries
+      tags: [gratitude]
+      summary: List all gratitude entries
+      parameters:
+        - name: lifeAreaId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of gratitude entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GratitudeEntry"
+    post:
+      operationId: createGratitudeEntry
+      tags: [gratitude]
+      summary: Create a gratitude entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGratitudeEntryBody"
+      responses:
+        "201":
+          description: Created entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GratitudeEntry"
+
+  /gratitude/{id}:
+    get:
+      operationId: getGratitudeEntry
+      tags: [gratitude]
+      summary: Get a gratitude entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Gratitude entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GratitudeEntry"
+    delete:
+      operationId: deleteGratitudeEntry
+      tags: [gratitude]
+      summary: Delete a gratitude entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /gratitude/random:
+    get:
+      operationId: getRandomGratitudeReminder
+      tags: [gratitude]
+      summary: Get a random gratitude entry as a reminder
+      responses:
+        "200":
+          description: Random gratitude entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GratitudeEntry"
+
+  # Stories
+  /stories:
+    get:
+      operationId: listStories
+      tags: [stories]
+      summary: List all stories and accomplishments
+      parameters:
+        - name: lifeAreaId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of stories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Story"
+    post:
+      operationId: createStory
+      tags: [stories]
+      summary: Create a story or accomplishment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStoryBody"
+      responses:
+        "201":
+          description: Created story
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Story"
+
+  /stories/{id}:
+    get:
+      operationId: getStory
+      tags: [stories]
+      summary: Get a story
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Story
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Story"
+    delete:
+      operationId: deleteStory
+      tags: [stories]
+      summary: Delete a story
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Affirmations
+  /affirmations:
+    get:
+      operationId: listAffirmations
+      tags: [affirmations]
+      summary: List all affirmations
+      parameters:
+        - name: lifeAreaId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of affirmations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Affirmation"
+    post:
+      operationId: createAffirmation
+      tags: [affirmations]
+      summary: Create a custom affirmation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAffirmationBody"
+      responses:
+        "201":
+          description: Created affirmation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Affirmation"
+
+  /affirmations/{id}:
+    delete:
+      operationId: deleteAffirmation
+      tags: [affirmations]
+      summary: Delete an affirmation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /affirmations/generate:
+    post:
+      operationId: generateAffirmations
+      tags: [affirmations]
+      summary: Generate AI affirmations from user's entries
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateAffirmationsBody"
+      responses:
+        "200":
+          description: Generated affirmations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Affirmation"
+
+  /affirmations/{id}/audio:
+    get:
+      operationId: getAffirmationAudio
+      tags: [affirmations]
+      summary: Get TTS audio for an affirmation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Audio file
+          content:
+            audio/mpeg:
+              schema:
+                type: string
+                format: binary
+
+  # Voice
+  /voice/transcribe:
+    post:
+      operationId: transcribeVoice
+      tags: [voice]
+      summary: Transcribe a voice recording
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TranscribeVoiceBody"
+      responses:
+        "200":
+          description: Transcription result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscribeVoiceResponse"
+
+  # Dashboard
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary with counts and today's highlights
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/daily-affirmation:
+    get:
+      operationId: getDailyAffirmation
+      tags: [dashboard]
+      summary: Get today's featured affirmation
+      responses:
+        "200":
+          description: Today's affirmation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Affirmation"
+
+  /dashboard/recent-entries:
+    get:
+      operationId: getRecentEntries
+      tags: [dashboard]
+      summary: Get recent gratitude entries and stories combined
+      responses:
+        "200":
+          description: Recent entries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecentEntries"
+
+  # OpenAI
+  /openai/conversations:
+    get:
+      operationId: listOpenaiConversations
+      tags: [openai]
+      summary: List all conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiConversation"
+    post:
+      operationId: createOpenaiConversation
+      tags: [openai]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOpenaiConversationBody"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversation"
+
+  /openai/conversations/{id}:
+    get:
+      operationId: getOpenaiConversation
+      tags: [openai]
+      summary: Get conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversationWithMessages"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+    delete:
+      operationId: deleteOpenaiConversation
+      tags: [openai]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+
+  /openai/conversations/{id}/messages:
+    get:
+      operationId: listOpenaiMessages
+      tags: [openai]
+      summary: List messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiMessage"
+    post:
+      operationId: sendOpenaiMessage
+      tags: [openai]
+      summary: Send a text message and receive a streaming text response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendOpenaiMessageBody"
+      responses:
+        "200":
+          description: SSE stream of assistant text chunks
+          content:
+            text/event-stream: {}
+
+  /openai/conversations/{id}/voice-messages:
+    post:
+      operationId: sendOpenaiVoiceMessage
+      tags: [openai]
+      summary: Send audio and receive a streaming voice response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendOpenaiVoiceMessageBody"
+      responses:
+        "200":
+          description: SSE stream of transcript and audio chunks
+          content:
+            text/event-stream: {}
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +549,317 @@ components:
       required:
         - status
 
+    LifeArea:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        icon:
+          type: string
+        color:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - icon
+        - color
+        - createdAt
+
+    CreateLifeAreaBody:
+      type: object
+      properties:
+        name:
+          type: string
+        icon:
+          type: string
+        color:
+          type: string
+      required:
+        - name
+        - icon
+        - color
+
+    GratitudeEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        content:
+          type: string
+        lifeAreaId:
+          type: integer
+          nullable: true
+        lifeAreaName:
+          type: string
+          nullable: true
+        source:
+          type: string
+          enum: [text, voice]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - content
+        - source
+        - createdAt
+
+    CreateGratitudeEntryBody:
+      type: object
+      properties:
+        content:
+          type: string
+        lifeAreaId:
+          type: integer
+          nullable: true
+        source:
+          type: string
+          enum: [text, voice]
+          default: text
+      required:
+        - content
+
+    Story:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        lifeAreaId:
+          type: integer
+          nullable: true
+        lifeAreaName:
+          type: string
+          nullable: true
+        source:
+          type: string
+          enum: [text, voice]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - content
+        - source
+        - createdAt
+
+    CreateStoryBody:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        lifeAreaId:
+          type: integer
+          nullable: true
+        source:
+          type: string
+          enum: [text, voice]
+          default: text
+      required:
+        - title
+        - content
+
+    Affirmation:
+      type: object
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        lifeAreaId:
+          type: integer
+          nullable: true
+        lifeAreaName:
+          type: string
+          nullable: true
+        source:
+          type: string
+          enum: [ai, custom]
+        playCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - text
+        - source
+        - playCount
+        - createdAt
+
+    CreateAffirmationBody:
+      type: object
+      properties:
+        text:
+          type: string
+        lifeAreaId:
+          type: integer
+          nullable: true
+      required:
+        - text
+
+    GenerateAffirmationsBody:
+      type: object
+      properties:
+        count:
+          type: integer
+          default: 5
+        lifeAreaId:
+          type: integer
+          nullable: true
+      required: []
+
+    TranscribeVoiceBody:
+      type: object
+      properties:
+        audio:
+          type: string
+          description: Base64-encoded audio data
+      required:
+        - audio
+
+    TranscribeVoiceResponse:
+      type: object
+      properties:
+        text:
+          type: string
+      required:
+        - text
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalGratitudeEntries:
+          type: integer
+        totalStories:
+          type: integer
+        totalAffirmations:
+          type: integer
+        totalLifeAreas:
+          type: integer
+        streakDays:
+          type: integer
+        entriesThisWeek:
+          type: integer
+      required:
+        - totalGratitudeEntries
+        - totalStories
+        - totalAffirmations
+        - totalLifeAreas
+        - streakDays
+        - entriesThisWeek
+
+    RecentEntries:
+      type: object
+      properties:
+        gratitude:
+          type: array
+          items:
+            $ref: "#/components/schemas/GratitudeEntry"
+        stories:
+          type: array
+          items:
+            $ref: "#/components/schemas/Story"
+      required:
+        - gratitude
+        - stories
+
+    OpenaiConversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - createdAt
+
+    OpenaiMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - createdAt
+
+    CreateOpenaiConversationBody:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+
+    SendOpenaiMessageBody:
+      type: object
+      properties:
+        content:
+          type: string
+      required:
+        - content
+
+    SendOpenaiVoiceMessageBody:
+      type: object
+      properties:
+        audio:
+          type: string
+          description: Base64-encoded audio data
+      required:
+        - audio
+
+    OpenaiConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpenaiMessage"
+      required:
+        - id
+        - title
+        - createdAt
+        - messages
+
+    OpenaiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
