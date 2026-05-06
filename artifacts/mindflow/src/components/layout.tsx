@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Heart, BookOpen, Headphones, Mic, Bot, Settings } from "lucide-react";
+import { LayoutDashboard, Heart, BookOpen, Headphones, Mic, Bot, Sun, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { VineLogo } from "@/components/vine-logo";
 
@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { href: "/affirmations", label: "Affirmations", icon: Headphones,       color: "#34A853", bg: "#E6F4EA" },
   { href: "/voice",        label: "Voice",        icon: Mic,              color: "#4285F4", bg: "#E8F0FE" },
   { href: "/voice-bot",    label: "Voice Bot",    icon: Bot,              color: "#EA4335", bg: "#FCE8E6" },
+  { href: "/ritual",       label: "Morning Ritual",icon: Sun,             color: "#FBBC04", bg: "#FEF3CD" },
 ];
 
 function BrandName() {
