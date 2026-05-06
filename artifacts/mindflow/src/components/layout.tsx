@@ -4,14 +4,14 @@ import { cn } from "@/lib/utils";
 import { VineLogo } from "@/components/vine-logo";
 
 const NAV_ITEMS = [
-  { href: "/",              label: "Home",         icon: LayoutDashboard, color: "#4285F4", bg: "#E8F0FE" },
-  { href: "/gratitude",    label: "Gratitude",    icon: Heart,            color: "#EA4335", bg: "#FCE8E6" },
-  { href: "/stories",      label: "My Stories",   icon: BookOpen,         color: "#FBBC04", bg: "#FEF3CD" },
-  { href: "/affirmations", label: "Affirmations", icon: Headphones,       color: "#34A853", bg: "#E6F4EA" },
-  { href: "/voice",        label: "Voice",        icon: Mic,              color: "#4285F4", bg: "#E8F0FE" },
-  { href: "/voice-bot",    label: "Voice Bot",    icon: Bot,              color: "#EA4335", bg: "#FCE8E6" },
-  { href: "/ritual",       label: "Morning Ritual", icon: Sun,        color: "#FBBC04", bg: "#FEF3CD" },
-  { href: "/progress",     label: "Progress",       icon: TrendingUp, color: "#34A853", bg: "#E6F4EA" },
+  { href: "/",              label: "Home",           icon: LayoutDashboard, color: "#4285F4", bg: "#E8F0FE", mobile: true  },
+  { href: "/gratitude",    label: "Gratitude",       icon: Heart,           color: "#EA4335", bg: "#FCE8E6", mobile: true  },
+  { href: "/stories",      label: "My Stories",      icon: BookOpen,        color: "#FBBC04", bg: "#FEF3CD", mobile: false },
+  { href: "/affirmations", label: "Affirmations",    icon: Headphones,      color: "#34A853", bg: "#E6F4EA", mobile: true  },
+  { href: "/voice",        label: "Voice",           icon: Mic,             color: "#4285F4", bg: "#E8F0FE", mobile: true  },
+  { href: "/voice-bot",    label: "Voice Bot",       icon: Bot,             color: "#EA4335", bg: "#FCE8E6", mobile: false },
+  { href: "/ritual",       label: "Morning Ritual",  icon: Sun,             color: "#FBBC04", bg: "#FEF3CD", mobile: true  },
+  { href: "/progress",     label: "Progress",        icon: TrendingUp,      color: "#34A853", bg: "#E6F4EA", mobile: true  },
 ];
 
 function BrandName() {
@@ -93,7 +93,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Bottom Nav */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 border-t border-border bg-white z-50 flex justify-around items-center px-2 py-2">
-        {NAV_ITEMS.map((item) => {
+        {NAV_ITEMS.filter((item) => item.mobile).map((item) => {
           const Icon = item.icon;
           const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
           return (
