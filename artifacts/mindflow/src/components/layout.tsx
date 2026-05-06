@@ -107,7 +107,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto bg-[#f8f9fa]">
-        <div className="md:p-8 p-4 pb-28 md:pb-8 max-w-5xl mx-auto min-h-full">
+        {/* Mobile Top Header */}
+        <div className="md:hidden sticky top-0 z-40 bg-white border-b border-border px-4 py-3 flex items-center gap-2.5 shadow-sm">
+          <VineLogo size={32} />
+          <BrandName />
+        </div>
+        <div className="md:p-8 p-4 pt-5 pb-28 md:pb-8 max-w-5xl mx-auto min-h-full">
           {children}
         </div>
       </main>
