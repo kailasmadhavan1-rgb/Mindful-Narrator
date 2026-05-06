@@ -151,6 +151,16 @@ export default function Ritual() {
     }, 1000);
   }, [selectedPattern, breathCycles, playAffirmation]);
 
+  const logSession = useCallback(async (duration: number, played: number) => {
+    try {
+      await fetch("/api/progress/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ durationSeconds: duration, affirmationsPlayed: played }),
+      });
+    } catch { /* non-critical */ }
+  }, []);
+
   const stopSession = () => {
     audioRef.current?.pause();
     if (breathRef.current)  clearInterval(breathRef.current);
@@ -175,11 +185,12 @@ export default function Ritual() {
     playAffirmation(0);
   };
 
-  /* keep currentIdx in sync with playAffirmation calls */
+  /* log session to API when done */
   useEffect(() => {
-    if (sessionState === "running" && affirmations) {
-      // derive current from audio playing — we track via idx passed in
+    if (sessionState === "done" && sessionTime > 0) {
+      logSession(sessionTime, currentIdx + 1);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionState]);
 
   const fmtTime = (s: number) => `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
