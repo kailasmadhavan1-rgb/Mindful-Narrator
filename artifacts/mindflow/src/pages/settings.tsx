@@ -3,13 +3,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Trash2, Plus } from "lucide-react";
+import { Trash2, Plus, Bell } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { ReminderSettings } from "@/components/reminder-settings";
 import {
   useListLifeAreas,
   getListLifeAreasQueryKey,
@@ -76,6 +77,24 @@ export default function Settings() {
           <p className="text-white/75 text-sm">Manage the categories you use to organize your journey.</p>
         </div>
       </div>
+
+      {/* Daily Reminder */}
+      <Card className="bg-white border-border shadow-sm rounded-2xl">
+        <CardHeader className="pb-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl flex items-center justify-center" style={{ background: "#E8F0FE" }}>
+              <Bell className="w-5 h-5" style={{ color: "#4285F4" }} />
+            </div>
+            <div>
+              <CardTitle className="font-extrabold text-foreground">Daily Reminder</CardTitle>
+              <CardDescription>Get a push notification every morning to start your ritual.</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <ReminderSettings />
+        </CardContent>
+      </Card>
 
       <div className="grid md:grid-cols-2 gap-6">
         {/* Add Form */}

@@ -9,6 +9,7 @@ import dashboardRouter from "./dashboard";
 import openaiRouter from "./openai";
 import voiceBotRouter from "./voiceBot";
 import progressRouter from "./progress";
+import notificationsRouter from "./notifications";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(dashboardRouter);
 router.use(openaiRouter);
 router.use(voiceBotRouter);
 router.use(progressRouter);
+router.use(notificationsRouter);
 
 export default router;

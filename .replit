@@ -33,3 +33,10 @@ externalPort = 3000
 
 [nix]
 channel = "stable-25_05"
+
+[userenv]
+
+[userenv.shared]
+VAPID_PUBLIC_KEY = "BFQxatrS_qNxrMYA7xYGcQlVo54GcU3IRMUrU4TFfxj5xqt-FL08yQxoTMnUqSeR2MCHDbCfyB8-V_0GMl_cw6U"
+VAPID_PRIVATE_KEY = "a0E3c_D76DGHzE3veHaehnAmDI6hs38IhfvZL6CDmA0"
+VAPID_EMAIL = "mailto:rebuildyou@app.local"
